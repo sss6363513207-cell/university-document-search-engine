@@ -1,0 +1,11 @@
+# Gate-1 interpretation and design decisions
+
+Source: *Gate-1 review (1).docx*, “UNIVERSITY DOCUMENT SEARCH ENGINE WITH PERSISTENT INDEXING — S1 FUNCTIONAL REQUIREMENTS ENGINEERING”.
+
+1. **E1–E4 naming:** We use the engine summary on handbook pages 2–3, requirement clusters and decomposition matrix on pages 12–13 as authoritative. Some individual engine description-sheet rows interchange the E2/E3 inputs/outputs; the responsibilities and implementation consistently follow the summary/decomposition matrix instead.
+2. **Who may upload?** FR-01 explicitly refers to an authorized **student or administrator**; UC-03 describes an **Admin**, while the page-7 use-case diagram includes **Faculty** upload. To accommodate all the approved stakeholders, this prototype permits any authenticated STUDENT/FACULTY/ADMIN to upload, while only ADMIN may edit/delete other users' documents, view jobs and retry them. An S2 role-policy decision can narrow upload permissions if your guide requests it.
+3. **Extensions and formats:** Required `.pdf`, `.doc`, `.docx`, `.ppt`, `.pptx` are accepted with format-aware validation. Legacy `.doc`/`.ppt` requires a LibreOffice executable; these files are rejected before queuing if conversion is unavailable. Unsupported files are never queued.
+4. **Source storage:** Files are private on backend disk, with metadata and stored path keys in PostgreSQL. This satisfies FR-03 within a single-host academic prototype. An object store is a future option.
+5. **Engine ownership:** E1 owns extraction and child-process IPC; E2 owns retrieval; E3 owns persisted postings, metadata and jobs; E4 owns user-facing access control and REST/SSE. The E4 backend coordinates the E1 parent processes, but extraction itself lives entirely in E1.
+6. **Audit:** Login success/denial and successful admin document mutations are logged in PostgreSQL; failed admin mutations are recorded by a response-completion audit hook. Logs omit passwords and JWTs. Real deployment would need a centralized tamper-resistant audit sink.
+7. **S1 acceptance targets:** Latency ≤ 2 s p95, two concurrent workers, restart durability, and zero unauthorized data require actual measurements and integration tests on the final deployment. The code supports these tests but this deliverable does not assert they have passed.
